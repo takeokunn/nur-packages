@@ -6,16 +6,16 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "paredit-cli";
-  version = "1.7.1";
+  version = "1.7.2";
 
   src = fetchFromGitHub {
     owner = "takeokunn";
     repo = "paredit-cli";
     rev = "v${version}";
-    hash = "sha256-0xS92nQS96/45SSECGANS8tnacLVFXpNnp+LY/ZsEwU=";
+    hash = "sha256-3nSvR4K2kFlf5836bUav1N/RuUoUwGloxQb7hxHoKTA=";
   };
 
-  cargoHash = "sha256-SXU7v9GIoNB/MTFSk+ikJV5tz1u4nylxH+ce14pcXdQ=";
+  cargoHash = "sha256-xc9p9JuOiSlx7xPkg+DmS83x7bD4PR8JKCm+YGJqo+A=";
 
   # Upstream runs the suite in its own `nextest` flake check and sets
   # doCheck = false on packages.default for the same reason: re-running 15k
