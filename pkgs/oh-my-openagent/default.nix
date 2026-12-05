@@ -6,16 +6,16 @@
 }:
 
 let
-  version = "5.1.92";
+  version = "5.1.96";
 
   sources = {
     "aarch64-darwin" = {
       url = "https://registry.npmjs.org/oh-my-opencode-darwin-arm64/-/oh-my-opencode-darwin-arm64-${version}.tgz";
-      hash = "sha256-XUgUjlU3aLfySIMfqZ9sg84GyJSzwHBqq4dz5tXR0iM=";
+      hash = "sha256-kNVVl/NeqKXxYzNsGYTq+WclHsBI6s1muccJkx+yaLU=";
     };
     "x86_64-linux" = {
       url = "https://registry.npmjs.org/oh-my-opencode-linux-x64/-/oh-my-opencode-linux-x64-${version}.tgz";
-      hash = "sha256-1EIP8Qhvayje0z4lbCkTp0HQBijJyhI4+n7AYmsm9dg=";
+      hash = "sha256-pCy6ovX8A1TYq5jRyraPvOjNTDsmtK3MkoO1ysBFH5s=";
     };
   };
 
