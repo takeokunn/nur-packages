@@ -524,11 +524,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796785167,
-        "narHash": "sha256-LIjT/az20SBukYtqkIkJCLb+RPt4nfl29/6yPdbCnZ8=",
+        "lastModified": 1796832387,
+        "narHash": "sha256-6IfAV7n6+/TXqzWjvyXwh/IVcvE4ebAsGopWVu5JLFM=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "276ffc24b2c9cfc457b030ea22adea3cb8fbc5f3",
+        "rev": "eb4d76abe7c24a8abee7c9c25064b614dc9e0a73",
         "type": "github"
       },
       "original": {
