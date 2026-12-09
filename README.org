@@ -242,7 +242,7 @@ Packages built via an upstream flake rather than a plain nixpkgs derivation (cur
 =aitools=) don't fit this flow: they're threaded into =default.nix= as an extra argument computed in
 =flake.nix='s =legacyPackages= instead of a =pkgs/<package-name>/= directory, and =nix-build -A
 <package-name>= won't build them (no flake context). Test with =nix build .#<package-name>= instead.
-Neither package is exercised by this repository's CI, and flake inputs update unreviewed twice daily
+Neither package is exercised by this repository's CI, and flake inputs update unreviewed daily
 (see below); verify manually after a dependency bump.
 
 *** Package Update Script

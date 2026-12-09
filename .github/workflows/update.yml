@@ -1,8 +1,8 @@
 name: "Update packages"
 on:
   schedule:
+    # Once a day, well before nixos-configuration's 17:00 UTC flake update picks it up.
     - cron: '0 4 * * *'
-    - cron: '0 16 * * *'
   workflow_dispatch:
 
 permissions:
