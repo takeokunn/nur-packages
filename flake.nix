@@ -1,7 +1,6 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs";
-    crane.url = "github:ipetkov/crane";
     aitools.url = "github:nerima-lisp/aitools";
   };
 
@@ -9,7 +8,6 @@
     {
       self,
       nixpkgs,
-      crane,
       aitools,
     }:
     let
@@ -40,14 +38,13 @@
         system:
         let
           pkgs = pkgsFor system;
-          craneLib = crane.mkLib pkgs;
           # aitools' own flake only declares packages for these two systems.
           aitoolsPackage =
             if builtins.elem system [ "x86_64-linux" "aarch64-darwin" ] then
               aitools.packages.${system}.default
             else
               null;
-          nurPkgs = import ./default.nix { inherit pkgs craneLib aitoolsPackage; };
+          nurPkgs = import ./default.nix { inherit pkgs aitoolsPackage; };
         in
         nurPkgs
       );

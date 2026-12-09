@@ -9,7 +9,6 @@
 {
   pkgs ? import <nixpkgs> { },
   emacsPackages ? pkgs.emacsPackages,
-  craneLib ? null,
   aitoolsPackage ? null,
 }:
 
@@ -21,28 +20,7 @@
 
   devenv = pkgs.callPackage ./pkgs/devenv { };
   diff-highlight = pkgs.callPackage ./pkgs/diff-highlight { };
-  eldev = pkgs.callPackage ./pkgs/eldev { };
-  isucrud = pkgs.callPackage ./pkgs/isucrud { };
-  tcardgen = pkgs.callPackage ./pkgs/tcardgen { };
-  textlint-rule-preset-japanese = pkgs.callPackage ./pkgs/textlint-rule-preset-japanese { };
-  tbls-ask = pkgs.callPackage ./pkgs/tbls-ask { };
-  pict = pkgs.callPackage ./pkgs/pict { };
-  gogcli = pkgs.callPackage ./pkgs/gogcli { };
-  git-bulk-clean = pkgs.callPackage ./pkgs/git-bulk-clean { };
-  z_ai-coding-helper = pkgs.callPackage ./pkgs/z_ai-coding-helper { };
-  metabase-mcp = pkgs.callPackage ./pkgs/metabase-mcp { };
   ast-grep-mcp = pkgs.callPackage ./pkgs/ast-grep-mcp { };
-  serena = pkgs.callPackage ./pkgs/serena { };
-  oh-my-openagent =
-    if
-      builtins.elem pkgs.stdenv.hostPlatform.system [
-        "aarch64-darwin"
-        "x86_64-linux"
-      ]
-    then
-      pkgs.callPackage ./pkgs/oh-my-openagent { }
-    else
-      null;
   gbrain =
     if
       builtins.elem pkgs.stdenv.hostPlatform.system [
@@ -59,28 +37,18 @@
   kuro = pkgs.callPackage ./pkgs/kuro { };
   paredit-cli = pkgs.callPackage ./pkgs/paredit-cli { };
   tmux-dart = pkgs.callPackage ./pkgs/tmux-dart { };
-  # Swift toolchain and packages (Darwin only)
-  swift-bin = if pkgs.stdenv.isDarwin then pkgs.callPackage ./pkgs/swift-bin { } else null;
-  swift-argument-parser =
-    if pkgs.stdenv.isDarwin then pkgs.callPackage ./pkgs/swift-argument-parser { } else null;
-  swift-testing = if pkgs.stdenv.isDarwin then pkgs.callPackage ./pkgs/swift-testing { } else null;
-  swift-syntax = if pkgs.stdenv.isDarwin then pkgs.callPackage ./pkgs/swift-syntax { } else null;
-
-  # Desktop apps (macOS)
-  arto = if craneLib != null then pkgs.callPackage ./pkgs/arto { inherit craneLib; } else null;
 
   # Common Lisp CLI built via cl-nix-forge (a flake-composed toolchain, not a
   # single nixpkgs derivation), so it has no pkgs/aitools/ and is threaded in
-  # from flake.nix the same way craneLib/arto are, rather than following the
-  # pkgs/<name>/default.nix + callPackage convention above. Like arto, it is
-  # null under plain `nix-env -f .`/`ci.nix` (no flake context, no aitoolsPackage),
-  # so it is not exercised by this repo's existing CI build/cache step.
+  # from flake.nix rather than following the pkgs/<name>/default.nix +
+  # callPackage convention above. It is null under plain `nix-env -f .`/`ci.nix`
+  # (no flake context, no aitoolsPackage), so it is not exercised by this repo's
+  # existing CI build/cache step.
   aitools = aitoolsPackage;
 
   # Fish plugins
   fish-artisan-completion = pkgs.callPackage ./pkgs/fish-artisan-completion { };
   fish-ghq = pkgs.callPackage ./pkgs/fish-ghq { };
-  dracula-fish = pkgs.callPackage ./pkgs/dracula-fish { };
   fish-nix-completions = pkgs.callPackage ./pkgs/fish-nix-completions { };
   fish-nix-env = pkgs.callPackage ./pkgs/fish-nix-env { };
   fish-dart-completions = pkgs.callPackage ./pkgs/fish-dart-completions { };
@@ -90,7 +58,6 @@
   vimdoc-ja = pkgs.callPackage ./pkgs/vimdoc-ja { };
   vim-skkeleton = pkgs.callPackage ./pkgs/vim-skkeleton { };
   vim-skkeleton-azik = pkgs.callPackage ./pkgs/vim-skkeleton-azik { };
-  nvim-aibo = pkgs.callPackage ./pkgs/nvim-aibo { };
 
   # Org-mode themes
   readthezero = pkgs.callPackage ./pkgs/readthezero { };

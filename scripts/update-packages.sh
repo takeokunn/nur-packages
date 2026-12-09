@@ -4,23 +4,11 @@ set -euo pipefail
 # Update all packages in this NUR repository using nix-update
 # Requires: nix-update from nixpkgs
 #
-# For packages without public repositories (e.g., npm-only packages),
-# custom update functions are used instead of nix-update.
+# Packages that nix-update cannot follow (commit-pinned sources, moving-tag
+# release binaries) use the custom update functions below.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
-
-# npm packages that need custom update logic
-# Format: "nix-pkg-name:npm-package-name"
-NPM_PACKAGES=(
-    "z_ai-coding-helper:@z_ai/coding-helper"
-)
-
-# npm packages distributed as platform-specific prebuilt binaries
-# Format: "nix-pkg-name:npm-package-name:npm-suffix1/nix-system1,npm-suffix2/nix-system2,..."
-NPM_PLATFORM_BINARY_PACKAGES=(
-    "oh-my-openagent:oh-my-opencode:darwin-arm64/aarch64-darwin,linux-x64/x86_64-linux"
-)
 
 # GitHub release assets built per platform, followed through a moving tag rather than the newest
 # release: the version becomes the v<version> release tag on the commit that tag points at.
@@ -54,7 +42,6 @@ GITHUB_UNSTABLE_PACKAGES=(
     "emacs-warm-mode:smallwat3r/emacs-warm-mode:main"
     "emacs-zalgo-mode:nehrbash/zalgo-mode:main"
     # Fish packages
-    "dracula-fish:dracula/fish:master"
     "fish-artisan-completion:adriaanzon/fish-artisan-completion:master"
     "fish-by-binds-yourself:atusy/by-binds-yourself:main"
     "fish-dart-completions:takeokunn/fish-dart-completions:main"
@@ -67,7 +54,6 @@ GITHUB_UNSTABLE_PACKAGES=(
     "sublime-gleam:molnarmark/sublime-gleam:main"
     "sublime-justfile:nk9/just_sublime:main"
     # Vim packages
-    "nvim-aibo:lambdalisue/nvim-aibo:main"
     "vim-skkeleton:vim-skk/skkeleton:main"
     "vim-skkeleton-azik:kei-s16/skkeleton-azik-kanatable:main"
     "vimdoc-ja:vim-jp/vimdoc-ja:master"
@@ -86,14 +72,8 @@ VERSION_REGEX_PACKAGES=(
 # Packages to skip in automated updates (require manual update or have special build complexity)
 # Format: "nix-pkg-name"
 SKIP_PACKAGES=(
-    "lms"      # buildNpmPackage from GitHub with non-standard tags; update manually
-    "lmstudio" # binary-only; no parseable release source
-    "arto"     # multi-hash package (source + cargoArtifacts + pnpmDeps); update manually
     "devenv"   # multi-hash package (src + cargoHash + devenvNixSrc); nix-update can't handle devenvNixRev bump
     "tmux-dart" # multi-hash package (src + cargoHash on a nested let-bound binary); nix-update bumps src hash but not the nested cargoHash, breaking the build (already happened for v0.1.2 and v0.1.4)
-    "swift-argument-parser" # source-only fetchFromGitHub; no pname for nix-update
-    "swift-testing"         # source-only fetchFromGitHub; no pname for nix-update
-    "swift-syntax"          # source-only fetchFromGitHub; no pname for nix-update
 )
 
 # --- GitHub API helper ---
@@ -128,44 +108,6 @@ is_skip_package() {
     local pkg="$1"
     for entry in "${SKIP_PACKAGES[@]}"; do
         [[ "$entry" == "$pkg" ]] && return 0
-    done
-    return 1
-}
-
-is_npm_package() {
-    local pkg="$1"
-    for entry in "${NPM_PACKAGES[@]}"; do
-        [[ "${entry%%:*}" == "$pkg" ]] && return 0
-    done
-    return 1
-}
-
-get_npm_name() {
-    local pkg="$1"
-    for entry in "${NPM_PACKAGES[@]}"; do
-        if [[ "${entry%%:*}" == "$pkg" ]]; then
-            echo "${entry#*:}"
-            return 0
-        fi
-    done
-    return 1
-}
-
-is_npm_platform_binary_package() {
-    local pkg="$1"
-    for entry in "${NPM_PLATFORM_BINARY_PACKAGES[@]}"; do
-        [[ "${entry%%:*}" == "$pkg" ]] && return 0
-    done
-    return 1
-}
-
-get_npm_platform_binary_info() {
-    local pkg="$1"
-    for entry in "${NPM_PLATFORM_BINARY_PACKAGES[@]}"; do
-        if [[ "${entry%%:*}" == "$pkg" ]]; then
-            echo "${entry#*:}"
-            return 0
-        fi
     done
     return 1
 }
@@ -309,202 +251,6 @@ update_github_unstable_package() {
     perl -pi -e "s|hash = \"sha256-[^\"]+\"|hash = \"${new_hash}\"|" "$default_nix"
 
     echo "  [OK] $nix_pkg updated to $new_version ($latest_sha)"
-    return 0
-}
-
-# Update an npm registry package to the latest published version
-update_npm_package() {
-    local nix_pkg="$1"
-    local npm_pkg
-    npm_pkg=$(get_npm_name "$nix_pkg")
-    local pkg_dir="$REPO_ROOT/pkgs/$nix_pkg"
-    local default_nix="$pkg_dir/default.nix"
-
-    echo "Updating npm package: $nix_pkg ($npm_pkg)"
-
-    if [[ ! -f "$default_nix" ]]; then
-        echo "  [ERROR] $default_nix not found"
-        return 2
-    fi
-
-    local current_version
-    current_version=$(perl -ne 'print $1 if /^\s*version\s*=\s*"([^"]+)"/' "$default_nix")
-    if [[ -z "$current_version" ]]; then
-        echo "  [ERROR] Could not extract current version"
-        return 2
-    fi
-    echo "  Current version: $current_version"
-
-    local latest_version
-    latest_version=$(curl -sf "https://registry.npmjs.org/${npm_pkg}" | jq -r '.["dist-tags"].latest' 2>/dev/null)
-    if [[ -z "$latest_version" || "$latest_version" == "null" ]]; then
-        echo "  [ERROR] Could not fetch latest version from npm"
-        return 2
-    fi
-    echo "  Latest version: $latest_version"
-
-    if [[ "$current_version" == "$latest_version" ]]; then
-        echo "  [SKIP] Already at latest version"
-        return 1
-    fi
-
-    echo "  Updating $current_version -> $latest_version"
-
-    local tmp_dir
-    tmp_dir=$(mktemp -d)
-    trap "rm -rf '$tmp_dir'" RETURN
-
-    local tarball_url="https://registry.npmjs.org/${npm_pkg}/-/$(basename "$npm_pkg")-${latest_version}.tgz"
-    echo "  Downloading tarball..."
-    if ! curl -sfL "$tarball_url" -o "$tmp_dir/package.tgz"; then
-        echo "  [ERROR] Failed to download tarball"
-        return 2
-    fi
-
-    echo "  Calculating tarball hash..."
-    local tarball_hash
-    tarball_hash=$(nix store prefetch-file --json "file://$tmp_dir/package.tgz" 2>/dev/null | jq -r '.hash')
-    if [[ -z "$tarball_hash" || "$tarball_hash" == "null" ]]; then
-        tarball_hash=$(nix-prefetch-url "file://$tmp_dir/package.tgz" 2>/dev/null)
-        tarball_hash=$(nix hash convert --hash-algo sha256 --to sri "$tarball_hash")
-    fi
-    echo "  Tarball hash: $tarball_hash"
-
-    echo "  Generating package-lock.json..."
-    tar xzf "$tmp_dir/package.tgz" -C "$tmp_dir"
-    jq 'del(.devDependencies)' "$tmp_dir/package/package.json" > "$tmp_dir/package/package.json.tmp"
-    mv "$tmp_dir/package/package.json.tmp" "$tmp_dir/package/package.json"
-
-    if command -v npm >/dev/null 2>&1; then
-        (cd "$tmp_dir/package" && npm install --package-lock-only --omit=dev --ignore-scripts 2>/dev/null)
-    else
-        nix shell nixpkgs#nodejs_22 -c npm install --prefix "$tmp_dir/package" --package-lock-only --omit=dev --ignore-scripts 2>/dev/null
-    fi
-
-    if [[ ! -f "$tmp_dir/package/package-lock.json" ]]; then
-        echo "  [ERROR] Failed to generate package-lock.json"
-        return 2
-    fi
-
-    echo "  Calculating npmDepsHash..."
-    local npm_deps_hash
-    npm_deps_hash=$(nix shell nixpkgs#prefetch-npm-deps -c prefetch-npm-deps "$tmp_dir/package/package-lock.json" 2>&1 | tail -1)
-    if [[ -z "$npm_deps_hash" ]]; then
-        echo "  [ERROR] Failed to calculate npmDepsHash"
-        return 2
-    fi
-    echo "  npmDepsHash: $npm_deps_hash"
-
-    # Validate inputs before using in perl substitutions
-    if [[ ! "$latest_version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?([.+-][A-Za-z0-9._+-]*)?$ ]]; then
-        echo "  [ERROR] Invalid npm version format: $latest_version"
-        return 2
-    fi
-    if [[ ! "$tarball_hash" =~ ^sha256-[A-Za-z0-9+/]+=*$ ]]; then
-        echo "  [ERROR] Invalid tarball hash format: $tarball_hash"
-        return 2
-    fi
-    if [[ ! "$npm_deps_hash" =~ ^sha256-[A-Za-z0-9+/]+=*$ ]]; then
-        echo "  [ERROR] Invalid npmDepsHash format: $npm_deps_hash"
-        return 2
-    fi
-
-    echo "  Updating default.nix..."
-    perl -pi -e "s/version = \"[^\"]+\"/version = \"$latest_version\"/" "$default_nix"
-    perl -pi -e "s|hash = \"sha256-[^\"]+\"|hash = \"$tarball_hash\"|" "$default_nix"
-    perl -pi -e "s|npmDepsHash = \"sha256-[^\"]+\"|npmDepsHash = \"$npm_deps_hash\"|" "$default_nix"
-    cp "$tmp_dir/package/package-lock.json" "$pkg_dir/package-lock.json"
-
-    echo "  [OK] $nix_pkg updated to $latest_version"
-    return 0
-}
-
-# Update an npm package that distributes platform-specific prebuilt binaries
-# Each platform has its own tarball and hash in the Nix derivation.
-update_npm_platform_binary_package() {
-    local nix_pkg="$1"
-    local info
-    info=$(get_npm_platform_binary_info "$nix_pkg")
-    local npm_pkg="${info%%:*}"
-    local platforms_str="${info#*:}"
-    local default_nix="$REPO_ROOT/pkgs/$nix_pkg/default.nix"
-
-    echo "Updating npm platform binary package: $nix_pkg ($npm_pkg)"
-
-    if [[ ! -f "$default_nix" ]]; then
-        echo "  [ERROR] $default_nix not found"
-        return 2
-    fi
-
-    local current_version
-    current_version=$(perl -ne 'print $1 if /^\s*version\s*=\s*"([^"]+)"/' "$default_nix")
-    if [[ -z "$current_version" ]]; then
-        echo "  [ERROR] Could not extract current version"
-        return 2
-    fi
-    echo "  Current version: $current_version"
-
-    local latest_version
-    latest_version=$(curl -sf "https://registry.npmjs.org/${npm_pkg}" | jq -r '.["dist-tags"].latest' 2>/dev/null)
-    if [[ -z "$latest_version" || "$latest_version" == "null" ]]; then
-        echo "  [ERROR] Could not fetch latest version from npm"
-        return 2
-    fi
-    echo "  Latest version: $latest_version"
-
-    if [[ "$current_version" == "$latest_version" ]]; then
-        echo "  [SKIP] Already at latest version"
-        return 1
-    fi
-
-    echo "  Updating $current_version -> $latest_version"
-
-    # Validate version format
-    if [[ ! "$latest_version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?([.+-][A-Za-z0-9._+-]*)?$ ]]; then
-        echo "  [ERROR] Invalid npm version format: $latest_version"
-        return 2
-    fi
-
-    # Update each platform's hash using slurp-mode perl to do cross-line matching
-    IFS=',' read -ra platform_pairs <<< "$platforms_str"
-    for pair in "${platform_pairs[@]}"; do
-        local npm_suffix="${pair%%/*}"
-        local nix_system="${pair#*/}"
-        local platform_npm_pkg="${npm_pkg}-${npm_suffix}"
-        local tarball_url="https://registry.npmjs.org/${platform_npm_pkg}/-/${platform_npm_pkg}-${latest_version}.tgz"
-
-        echo "  Platform: $nix_system ($npm_suffix)"
-        echo "    Fetching hash for $tarball_url ..."
-
-        local raw_hash
-        raw_hash=$(nix-prefetch-url "$tarball_url" --type sha256 2>/dev/null)
-        if [[ -z "$raw_hash" ]]; then
-            echo "    [ERROR] Failed to prefetch $tarball_url"
-            return 2
-        fi
-
-        local new_hash
-        new_hash=$(nix hash convert --hash-algo sha256 --to sri "$raw_hash")
-        if [[ ! "$new_hash" =~ ^sha256-[A-Za-z0-9+/]+=*$ ]]; then
-            echo "    [ERROR] Invalid hash format: $new_hash"
-            return 2
-        fi
-        echo "    New hash: $new_hash"
-
-        # Replace the hash that immediately follows the line containing the platform suffix URL.
-        # Uses perl -0777 (slurp mode) for cross-line regex matching.
-        PLATFORM_SUFFIX="$npm_suffix" NEW_HASH="$new_hash" \
-            perl -0777 -pi -e '
-                my $suffix = $ENV{PLATFORM_SUFFIX};
-                my $hash   = $ENV{NEW_HASH};
-                s|(\Q$suffix\E[^\n]*\n\s*hash\s*=\s*")[^"]+"|${1}${hash}"|;
-            ' "$default_nix"
-    done
-
-    # Update the version field
-    perl -pi -e "s/version = \"[^\"]+\"/version = \"${latest_version}\"/" "$default_nix"
-
-    echo "  [OK] $nix_pkg updated to $latest_version"
     return 0
 }
 
@@ -657,10 +403,6 @@ update_package_dispatch() {
     if is_skip_package "$pkg"; then
         echo "Skipping: $pkg (manual update required)"
         return 1
-    elif is_npm_package "$pkg"; then
-        update_npm_package "$pkg"
-    elif is_npm_platform_binary_package "$pkg"; then
-        update_npm_platform_binary_package "$pkg"
     elif is_github_unstable_package "$pkg"; then
         update_github_unstable_package "$pkg"
     elif is_github_tag_binary_package "$pkg"; then
@@ -671,13 +413,13 @@ update_package_dispatch() {
 }
 
 # Extract all package names from default.nix. Platform-guarded entries span several lines and never
-# match the one-line pattern, so the platform binary lists are added by name.
+# match the one-line pattern, so the platform binary list is added by name.
 extract_packages() {
     {
         grep -E '^\s+[a-zA-Z][a-zA-Z0-9_-]*\s*=\s*pkgs\.callPackage' "$REPO_ROOT/default.nix" \
             | perl -pe 's/^\s+([a-zA-Z][a-zA-Z0-9_-]*)\s*=.*/$1/'
         local entry
-        for entry in "${NPM_PLATFORM_BINARY_PACKAGES[@]}" "${GITHUB_TAG_BINARY_PACKAGES[@]}"; do
+        for entry in "${GITHUB_TAG_BINARY_PACKAGES[@]}"; do
             echo "${entry%%:*}"
         done
     } | awk '!seen[$0]++'

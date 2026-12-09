@@ -15,25 +15,10 @@ My personal [[https://github.com/nix-community/NUR][NUR]] repository.
 
 ** Packages
 
-*** Desktop Applications (macOS)
-
-| Package | Description                                           |
-|---------+-------------------------------------------------------|
-| =arto=  | Native macOS Markdown reader with GitHub-style render |
-
 *** CLI Tools
 
 | Package                          | Description                                                                       |
 |----------------------------------+-----------------------------------------------------------------------------------|
-| =eldev=                          | Elisp Development Tool                                                            |
-| =isucrud=                        | ISUCON DB CRUD data flow visualization tool                                       |
-| =tcardgen=                       | Generate TwitterCard (OGP) images for Hugo posts                                  |
-| =textlint-rule-preset-japanese=  | textlint rule preset for Japanese                                                 |
-| =tbls-ask=                       | tbls external subcommand for asking LLM about datasources                         |
-| =pict=                           | Pairwise Independent Combinatorial Tool (Microsoft)                               |
-| =gogcli=                         | Fast CLI for Google Workspace (Gmail, Calendar, Drive, Docs, Sheets, etc.)        |
-| =z_ai-coding-helper=             | GLM Coding Plan Helper for managing multiple coding tools                         |
-| =metabase-mcp=                   | MCP server for Metabase integration                                               |
 | =kakehashi=                      | Tree-sitter based Language Server bridging multiple language servers               |
 | =paredit-cli=                    | Structure-editing CLI for safe S-expression refactoring by AI coding agents        |
 | =aitools=                        | AI-agent-oriented replacement for cat/grep/sed/find/jq/tar and friends             |
@@ -45,7 +30,6 @@ My personal [[https://github.com/nix-community/NUR][NUR]] repository.
 |---------------------------+-----------------------------------------------|
 | =fish-artisan-completion= | Fish shell completions for Laravel Artisan    |
 | =fish-ghq=                | ghq wrapper function for fish shell           |
-| =dracula-fish=            | Dracula theme for fish shell                  |
 | =fish-nix-completions=    | Fish shell completions for Nix                |
 | =fish-nix-env=            | Fish plugin that adds nix-shell support       |
 | =fish-dart-completions=   | Fish shell completions for Dart               |
@@ -58,7 +42,6 @@ My personal [[https://github.com/nix-community/NUR][NUR]] repository.
 | =vimdoc-ja=           | Japanese translation of Vim help                |
 | =vim-skkeleton=       | SKK implementation for Vim/Neovim with denops   |
 | =vim-skkeleton-azik=  | skkeleton AZIK kanatable                        |
-| =nvim-aibo=           | AI Bot for Neovim written in Denops             |
 
 *** Themes and Syntax Highlighting
 
@@ -105,8 +88,8 @@ Add NUR to your configuration following [[https://github.com/nix-community/NUR#i
 
 {
   environment.systemPackages = [
-    nur.repos.takeokunn.tcardgen
-    nur.repos.takeokunn.isucrud
+    nur.repos.takeokunn.paredit-cli
+    nur.repos.takeokunn.kakehashi
   ];
 
   programs.fish.plugins = [
@@ -136,8 +119,8 @@ Add this repository as a flake input:
       # Use packages
       devShells.${system}.default = pkgs.mkShell {
         packages = [
-          nurPkgs.tcardgen
-          nurPkgs.isucrud
+          nurPkgs.paredit-cli
+          nurPkgs.kakehashi
         ];
       };
     };
@@ -158,8 +141,8 @@ Use the provided overlay to add packages directly to nixpkgs:
 
 pkgs.mkShell {
   packages = [
-    pkgs.tcardgen
-    pkgs.isucrud
+    pkgs.paredit-cli
+    pkgs.kakehashi
   ];
 }
 #+end_src
@@ -194,7 +177,6 @@ pkgs.mkShell {
     plugins = [
       { name = "ghq"; src = nur.repos.takeokunn.fish-ghq.src; }
       { name = "nix-completions"; src = nur.repos.takeokunn.fish-nix-completions.src; }
-      { name = "dracula"; src = nur.repos.takeokunn.dracula-fish.src; }
     ];
   };
 }
@@ -211,7 +193,6 @@ pkgs.mkShell {
     plugins = [
       nur.repos.takeokunn.vimdoc-ja
       nur.repos.takeokunn.vim-skkeleton
-      nur.repos.takeokunn.nvim-aibo
     ];
   };
 }
@@ -223,7 +204,7 @@ pkgs.mkShell {
 
 #+begin_src bash
 # Build a specific package
-nix-build -A tcardgen
+nix-build -A paredit-cli
 
 # Build all packages
 nix-build ci.nix -A cacheOutputs
@@ -239,12 +220,11 @@ nix develop
 3. Register the package in =default.nix= at repository root
 4. Test build with =nix-build -A <package-name>=
 
-Packages built via an upstream flake rather than a plain nixpkgs derivation (currently =arto= and
-=aitools=) don't fit this flow: they're threaded into =default.nix= as an extra argument computed in
-=flake.nix='s =legacyPackages= instead of a =pkgs/<package-name>/= directory, and =nix-build -A
-<package-name>= won't build them (no flake context). Test with =nix build .#<package-name>= instead.
-Neither package is exercised by this repository's CI, and flake inputs update unreviewed daily
-(see below); verify manually after a dependency bump.
+=aitools= is built via an upstream flake rather than a plain nixpkgs derivation, so it doesn't fit
+this flow: it's threaded into =default.nix= as an extra argument computed in =flake.nix='s
+=legacyPackages= instead of a =pkgs/<package-name>/= directory, and =nix-build -A aitools= won't
+build it (no flake context). Test with =nix build .#aitools= instead. Flake inputs update unreviewed
+daily (see below); verify manually after a dependency bump.
 
 *** Package Update Script
 
