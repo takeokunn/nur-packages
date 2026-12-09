@@ -80,6 +80,7 @@ GITHUB_UNSTABLE_PACKAGES=(
 # Format: "nix-pkg-name:version-regex"
 VERSION_REGEX_PACKAGES=(
     "kakehashi:^v(\d+\.\d+\.\d+)$" # atusy/kakehashi also tags ad-hoc "benchmark/..." snapshots
+    "open-design:^open-design-v(\d+\.\d+\.\d+)$" # nexu-io/open-design also tags "pr-N-verification-assets"
 )
 
 # Packages to skip in automated updates (require manual update or have special build complexity)

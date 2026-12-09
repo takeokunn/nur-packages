@@ -37,6 +37,7 @@ My personal [[https://github.com/nix-community/NUR][NUR]] repository.
 | =kakehashi=                      | Tree-sitter based Language Server bridging multiple language servers               |
 | =paredit-cli=                    | Structure-editing CLI for safe S-expression refactoring by AI coding agents        |
 | =aitools=                        | AI-agent-oriented replacement for cat/grep/sed/find/jq/tar and friends             |
+| =open-design=                    | Local-first, agent-native design tool (=od= daemon with its web UI)                |
 
 *** Fish Shell Plugins
 

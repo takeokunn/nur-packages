@@ -53,6 +53,8 @@
       pkgs.callPackage ./pkgs/gbrain { }
     else
       null;
+  # One line so scripts/update-packages.sh picks it up; meta.platforms limits where ci.nix builds it.
+  open-design = pkgs.callPackage ./pkgs/open-design { };
   kakehashi = pkgs.callPackage ./pkgs/kakehashi { };
   kuro = pkgs.callPackage ./pkgs/kuro { };
   paredit-cli = pkgs.callPackage ./pkgs/paredit-cli { };
