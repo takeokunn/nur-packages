@@ -18,7 +18,6 @@
   modules = import ./modules; # NixOS modules
   overlays = import ./overlays; # nixpkgs overlays
 
-  devenv = pkgs.callPackage ./pkgs/devenv { };
   diff-highlight = pkgs.callPackage ./pkgs/diff-highlight { };
   ast-grep-mcp = pkgs.callPackage ./pkgs/ast-grep-mcp { };
   gbrain =

@@ -72,7 +72,6 @@ VERSION_REGEX_PACKAGES=(
 # Packages to skip in automated updates (require manual update or have special build complexity)
 # Format: "nix-pkg-name"
 SKIP_PACKAGES=(
-    "devenv"   # multi-hash package (src + cargoHash + devenvNixSrc); nix-update can't handle devenvNixRev bump
     "tmux-dart" # multi-hash package (src + cargoHash on a nested let-bound binary); nix-update bumps src hash but not the nested cargoHash, breaking the build (already happened for v0.1.2 and v0.1.4)
 )
 
