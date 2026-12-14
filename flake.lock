@@ -23,6 +23,7 @@
         "cl-process-kit": "cl-process-kit",
         "cl-regex-kit": "cl-regex-kit",
         "cl-resilience-kit": "cl-resilience-kit",
+        "cl-text-similarity-kit": "cl-text-similarity-kit",
         "cl-tls-kit": "cl-tls-kit",
         "cl-toml-kit": "cl-toml-kit",
         "cl-weave": "cl-weave",
@@ -32,11 +33,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1797067910,
-        "narHash": "sha256-/e2h6DZz6ct5YH58okZ0xG8L2XT867Ubb3EZAcqDpPg=",
+        "lastModified": 1797165228,
+        "narHash": "sha256-DPEVv9YVSpKe0HzFXWAbDAzGyPlzG4K9ctX9RJB+4GA=",
         "owner": "nerima-lisp",
         "repo": "aitools",
-        "rev": "f8ce07aa5bc833e4f784f4d64efb29bb6454f79b",
+        "rev": "d07ba195c476253a0a74a4b46a33101587d0530e",
         "type": "github"
       },
       "original": {
@@ -408,6 +409,23 @@
         "type": "github"
       }
     },
+    "cl-text-similarity-kit": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797110981,
+        "narHash": "sha256-+UXMTx5RjVqyyqyFGz/vXgpEIZCOvoPM0eCqJ34eUyg=",
+        "owner": "nerima-lisp",
+        "repo": "cl-text-similarity-kit",
+        "rev": "11b9d10da2d40280d993e4b4b37211898b9718ed",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nerima-lisp",
+        "ref": "v0.1.0",
+        "repo": "cl-text-similarity-kit",
+        "type": "github"
+      }
+    },
     "cl-tls-kit": {
       "flake": false,
       "locked": {
@@ -509,11 +527,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797133951,
-        "narHash": "sha256-W+Cn+Xz//c2pq5LSa4MpBan0YmB2ywsBIM4A8t1DTeM=",
+        "lastModified": 1797217996,
+        "narHash": "sha256-+k0eqwe125/Q0TwQ/ZvxpdbG7NJTXpK9ohVxb9oAvvM=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "f1de6680b58ec739729195e0c0e734a9d597b56c",
+        "rev": "114d9dd88ce1124dfb2c7a01305d52609e393b50",
         "type": "github"
       },
       "original": {
