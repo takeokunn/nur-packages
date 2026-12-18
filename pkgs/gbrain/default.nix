@@ -7,16 +7,16 @@
 
 let
   # scripts/update-packages.sh moves this to the release the upstream `stable` tag points at.
-  version = "0.60.851.0";
+  version = "0.60.853.0";
 
   sources = {
     "aarch64-darwin" = {
       url = "https://github.com/garrytan/gbrain/releases/download/v${version}/gbrain-darwin-arm64";
-      hash = "sha256-90YfvemTgrFHD9llOZawMGBv9zj075a9vDz2LOOk/EI=";
+      hash = "sha256-dfF6wUorVhDyz25nZvbmSX+ziBfQedSYnWUYXSWzU6s=";
     };
     "x86_64-linux" = {
       url = "https://github.com/garrytan/gbrain/releases/download/v${version}/gbrain-linux-x64";
-      hash = "sha256-jly8jsehtlGTT0d6reIio2FHLH5NN5qPPg37x4XhJ5E=";
+      hash = "sha256-b2PWmZfx4C0a/L4an37sxziLZo7ZkGsSui1/6GogpH0=";
     };
   };
 
