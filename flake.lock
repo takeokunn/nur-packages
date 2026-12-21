@@ -34,11 +34,11 @@
         "treefmt-nix": "treefmt-nix_28"
       },
       "locked": {
-        "lastModified": 1797317778,
-        "narHash": "sha256-q+D+IFp10Xg47337qQ7RGd8LBP2IlAoxE2Ao1QazB+A=",
+        "lastModified": 1797822304,
+        "narHash": "sha256-CyRwuwufnbJeYCDVy/EI0B6B92V2QlJQwgDW9ikha7Y=",
         "owner": "nerima-lisp",
         "repo": "aitools",
-        "rev": "55ab78e87c0d2dc196a07657a8bbad5cc00d790f",
+        "rev": "6ef09dd5e8e4af13bf67ed1360ff2a6a57aebea4",
         "type": "github"
       },
       "original": {
@@ -611,16 +611,16 @@
     "cl-http-kit": {
       "flake": false,
       "locked": {
-        "lastModified": 1797152231,
-        "narHash": "sha256-8tl4PHo9Mo1NskCRYQHILoZ+arvzRaeeKfn/CuqDQdc=",
+        "lastModified": 1797819093,
+        "narHash": "sha256-6607aCjozKTRFwz4O5uKv3biAu1+1jzLfoy5j1z2L0I=",
         "owner": "nerima-lisp",
         "repo": "cl-http-kit",
-        "rev": "f0d7a5362d9f09eede5468934c7dc1a25cf57bc7",
+        "rev": "752782fb35020f994a648d999738a08fc360c129",
         "type": "github"
       },
       "original": {
         "owner": "nerima-lisp",
-        "ref": "v0.6.0",
+        "ref": "v0.7.2",
         "repo": "cl-http-kit",
         "type": "github"
       }
@@ -1803,11 +1803,11 @@
     },
     "nixpkgs_5": {
       "locked": {
-        "lastModified": 1797738841,
-        "narHash": "sha256-cUsOTyvIqYObwmz1eFFElZhQwXjGun3BEccjdIAf70o=",
+        "lastModified": 1797823981,
+        "narHash": "sha256-wUf0pXR1rYS2yqEdCaZ6f6cLsjS6yOQgjoK5TrDPJpM=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "80f48c688c5e3b9ac69476c422757f95a60597cf",
+        "rev": "c512b88a28d4ace285f1ad885c08060fe5062882",
         "type": "github"
       },
       "original": {
