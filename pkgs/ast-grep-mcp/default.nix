@@ -6,7 +6,7 @@
 }:
 
 python313Packages.buildPythonApplication {
-  pname = "ast-grep-mcp";
+  pname = "sg-mcp";
   version = "0.1.0";
 
   pyproject = true;
