@@ -97,9 +97,8 @@
   emacs-typst-mode = pkgs.callPackage ./pkgs/emacs-typst-mode { inherit emacsPackages; };
   emacs-warm-mode = pkgs.callPackage ./pkgs/emacs-warm-mode { inherit emacsPackages; };
   emacs-dasel = pkgs.callPackage ./pkgs/emacs-dasel { inherit emacsPackages; };
-  emacs-consult-dasel =
-    let
-      emacs-dasel = pkgs.callPackage ./pkgs/emacs-dasel { inherit emacsPackages; };
-    in
-    pkgs.callPackage ./pkgs/emacs-consult-dasel { inherit emacs-dasel emacsPackages; };
+  emacs-consult-dasel = pkgs.callPackage ./pkgs/emacs-consult-dasel {
+    inherit emacsPackages;
+    emacs-dasel = pkgs.callPackage ./pkgs/emacs-dasel { inherit emacsPackages; };
+  };
 }

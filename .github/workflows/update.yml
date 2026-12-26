@@ -35,9 +35,18 @@ jobs:
 
       - name: Run package updates
         id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           chmod +x ./scripts/update-packages.sh
-          nix shell nixpkgs#nix-update -c ./scripts/update-packages.sh
+          rc=0
+          nix shell nixpkgs#nix-update -c ./scripts/update-packages.sh || rc=$?
+          # 1 means some packages failed and were restored; anything else is an aborted run whose files must not be committed.
+          case "$rc" in
+            0) echo "has_failures=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "has_failures=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$rc" ;;
+          esac
           if git diff --quiet; then
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
           else
@@ -67,3 +76,10 @@ jobs:
             echo "::error::Failed to push after 3 attempts"
             exit 1
           fi
+
+      # Runs last so that one broken upstream does not hold back the other updates.
+      - name: Report packages that failed to update
+        if: steps.update.outputs.has_failures == 'true'
+        run: |
+          echo "::error::Some packages failed to update; see the summary in 'Run package updates'"
+          exit 1

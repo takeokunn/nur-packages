@@ -21,6 +21,8 @@ GITHUB_TAG_BINARY_PACKAGES=(
 # GitHub packages with unstable versions (commit-based)
 # Format: "nix-pkg-name:owner/repo:branch"
 GITHUB_UNSTABLE_PACKAGES=(
+    # MCP servers
+    "ast-grep-mcp:ast-grep/ast-grep-mcp:main"
     # Emacs packages
     "emacs-arto:arto-app/arto.el:main"
     "emacs-consult-tramp:Ladicle/consult-tramp:main"
@@ -51,6 +53,7 @@ GITHUB_UNSTABLE_PACKAGES=(
     # Theme packages
     "dracula-tig:dracula/tig:master"
     "dracula-sublime:dracula/sublime:master"
+    "dracula-wallpaper:dracula/wallpaper:master"
     "sublime-gleam:molnarmark/sublime-gleam:main"
     "sublime-justfile:nk9/just_sublime:main"
     # Vim packages
@@ -69,10 +72,10 @@ VERSION_REGEX_PACKAGES=(
     "open-design:^open-design-v(\d+\.\d+\.\d+)$" # nexu-io/open-design also tags "pr-N-verification-assets"
 )
 
-# Packages to skip in automated updates (require manual update or have special build complexity)
+# Packages with nothing for this script to update
 # Format: "nix-pkg-name"
 SKIP_PACKAGES=(
-    "tmux-dart" # multi-hash package (src + cargoHash on a nested let-bound binary); nix-update bumps src hash but not the nested cargoHash, breaking the build (already happened for v0.1.2 and v0.1.4)
+    "diff-highlight" # follows the git version in nixpkgs and has no source of its own
 )
 
 # --- GitHub API helper ---
@@ -265,11 +268,11 @@ update_package() {
     fi
 
     if nix-update -f "$REPO_ROOT/default.nix" "${extra_args[@]}" "$pkg" 2>&1; then
-        echo "  [OK] $pkg updated successfully"
+        echo "  [OK] $pkg checked"
         return 0
     else
-        echo "  [SKIP] $pkg - no updates or error"
-        return 1
+        echo "  [ERROR] nix-update failed for $pkg"
+        return 2
     fi
 }
 
@@ -395,12 +398,68 @@ update_github_tag_binary_package() {
     return 0
 }
 
+# Build one package for the current system. A package whose meta.platforms excludes this system
+# cannot be checked here and passes.
+build_package() {
+    local pkg="$1"
+    local available
+    if ! available=$(nix-instantiate --eval --expr "
+        let
+          pkgs = import <nixpkgs> { };
+          package = (import $REPO_ROOT/default.nix { inherit pkgs; }).\"$pkg\";
+        in
+        package != null && pkgs.lib.meta.availableOn pkgs.stdenv.hostPlatform package
+    "); then
+        echo "  [ERROR] $pkg does not evaluate"
+        return 1
+    fi
+    if [[ "$available" != "true" ]]; then
+        echo "  $pkg is not available on this system; not built"
+        return 0
+    fi
+    echo "  Building $pkg..."
+    nix-build "$REPO_ROOT/default.nix" -A "$pkg" --no-out-link
+}
+
+# Update one package and keep the change only when the package still builds.
+# Returns 0 when updated, 1 when unchanged, 2 when the update failed.
+update_and_verify() {
+    local pkg="$1"
+    local default_nix="$REPO_ROOT/pkgs/$pkg/default.nix"
+    local backup
+    if ! backup=$(mktemp) || ! cp "$default_nix" "$backup"; then
+        echo "  [ERROR] Could not back up $default_nix"
+        return 2
+    fi
+
+    local rc=0
+    update_package_dispatch "$pkg" || rc=$?
+    if [[ $rc -ne 2 ]] && ! cmp -s "$backup" "$default_nix"; then
+        if build_package "$pkg"; then
+            rc=0
+        else
+            echo "  [ERROR] $pkg does not build after the update"
+            rc=2
+        fi
+    elif [[ $rc -eq 0 ]]; then
+        rc=1
+    fi
+    if [[ $rc -eq 2 ]]; then
+        if ! cp "$backup" "$default_nix"; then
+            echo "FATAL: could not restore $default_nix" >&2
+            exit 3
+        fi
+    fi
+    rm -f "$backup"
+    return "$rc"
+}
+
 # Dispatch a package to the appropriate update strategy
 update_package_dispatch() {
     local pkg="$1"
 
     if is_skip_package "$pkg"; then
-        echo "Skipping: $pkg (manual update required)"
+        echo "Skipping: $pkg"
         return 1
     elif is_github_unstable_package "$pkg"; then
         update_github_unstable_package "$pkg"
@@ -433,16 +492,16 @@ main() {
 
     local updated=0
     local skipped=0
-    local failed=0
+    local -a failed=()
 
     echo "=== Updating Packages ==="
     while IFS= read -r pkg; do
         local rc=0
-        update_package_dispatch "$pkg" || rc=$?
+        update_and_verify "$pkg" || rc=$?
         if [[ $rc -eq 0 ]]; then
             ((updated++)) || true
         elif [[ $rc -eq 2 ]]; then
-            ((failed++)) || true
+            failed+=("$pkg")
         else
             ((skipped++)) || true
         fi
@@ -452,8 +511,10 @@ main() {
     echo "=== Summary ==="
     echo "Packages updated: $updated"
     echo "Packages skipped: $skipped"
-    echo "Packages failed:  $failed"
+    echo "Packages failed:  ${#failed[@]}${failed[*]:+ (${failed[*]})}"
     echo "Completed at: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+
+    [[ ${#failed[@]} -eq 0 ]]
 }
 
 main "$@"

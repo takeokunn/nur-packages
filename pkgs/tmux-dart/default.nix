@@ -23,7 +23,7 @@ let
   };
 in
 
-tmuxPlugins.mkTmuxPlugin {
+(tmuxPlugins.mkTmuxPlugin {
   pluginName = "tmux-dart";
   rtpFilePath = "tmux-dart.tmux";
   inherit version src;
@@ -41,4 +41,8 @@ tmuxPlugins.mkTmuxPlugin {
     maintainers = with lib.maintainers; [ takeokunn ];
     platforms = lib.platforms.unix;
   };
+})
+# nix-update reads cargoDeps to refresh cargoHash, and mkTmuxPlugin drops passthru.
+// {
+  inherit (binary) cargoDeps;
 }

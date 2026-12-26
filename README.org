@@ -231,7 +231,7 @@ daily (see below); verify manually after a dependency bump.
 Packages are automatically updated daily via GitHub Actions. To manually update:
 
 #+begin_src bash
-# Update all packages
+# Update all packages; each changed package is built, and reverted if the build fails
 nix shell nixpkgs#nix-update -c ./scripts/update-packages.sh
 
 # Update flake inputs
@@ -252,9 +252,16 @@ Runs on push, pull requests, and daily schedule. Tests packages against multiple
 
 Runs daily to automatically:
 - Update flake inputs
-- Update package versions using =nix-update=
+- Update package versions with =scripts/update-packages.sh=, building each changed package on x86_64-linux and reverting it when the build fails
 - Build and push to Cachix
 - Commit changes
+
+The run fails after pushing the other updates when any package could not be updated. The summary of the
+"Run package updates" step names those packages.
+
+The script reads =default.nix=, so a new package needs no registration when upstream tags releases. For one pinned to
+a commit, add it to =GITHUB_UNSTABLE_PACKAGES=. Write =rev= in terms of =version= for tagged releases; a literal commit
+leaves the source behind when the version moves.
 
 ** Binary Cache
 
