@@ -4,14 +4,14 @@
   fetchFromGitHub,
 }:
 
-emacsPackages.trivialBuild {
+emacsPackages.trivialBuild rec {
   pname = "nskk";
   version = "0.5.0";
 
   src = fetchFromGitHub {
     owner = "takeokunn";
     repo = "nskk.el";
-    rev = "v0.5.0";
+    rev = "v${version}";
     hash = "sha256-JcsVSOGr8xF905TtXhglcIlJ19utDyRGTKXWYPLm8vI=";
   };
 

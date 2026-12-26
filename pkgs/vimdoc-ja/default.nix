@@ -6,13 +6,13 @@
 
 vimUtils.buildVimPlugin {
   pname = "vimdoc-ja";
-  version = "unstable-2026-11-08";
+  version = "unstable-2026-12-17";
 
   src = fetchFromGitHub {
     owner = "vim-jp";
     repo = "vimdoc-ja";
-    rev = "23bb2bcc8b4fdb90c126a01967fc29e22b516bbd";
-    hash = "sha256-SoIUKGPABEjpbysr7Ur0Y/bwQ2xY3UA+cPwBuQsq57M=";
+    rev = "ce6b8e31b06ece5d372e54829a70fd53500af6a0";
+    hash = "sha256-G9zEN3vRz9VH4KD3nrPlA3JCtzDU4s1tsiOlP4CY1UI=";
   };
 
   meta = {

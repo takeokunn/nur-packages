@@ -6,13 +6,13 @@
 
 vimUtils.buildVimPlugin {
   pname = "skkeleton";
-  version = "unstable-2026-11-14";
+  version = "unstable-2026-12-12";
 
   src = fetchFromGitHub {
     owner = "vim-skk";
     repo = "skkeleton";
-    rev = "42f460d13159068b2773e816b1fa98a9f5b0da22";
-    hash = "sha256-bF8/5mlYRzHO6lGeKvHiARfp/bGgCZ7o8dfFPGyWmCM=";
+    rev = "b2f300fe35883a2c723cc791708dd29375ed77db";
+    hash = "sha256-89/pR1eLBf9nWJ7apfYql/z5p+gq7ipj00VBtWvgWpE=";
   };
 
   meta = {

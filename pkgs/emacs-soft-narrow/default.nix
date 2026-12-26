@@ -4,15 +4,15 @@
   fetchFromGitHub,
 }:
 
-emacsPackages.trivialBuild {
+emacsPackages.trivialBuild rec {
   pname = "soft-narrow";
   version = "1.2.1";
 
   src = fetchFromGitHub {
     owner = "takeokunn";
     repo = "soft-narrow";
-    rev = "refs/tags/v0.1.0";
-    hash = "sha256-jlOaMKZbkN6kh04uJ4xslpRA29zYvz1yDCPJPDb7rFw=";
+    rev = "v${version}";
+    hash = "sha256-kv2jDJlpd8UyF/3ZhcOg4/kxG91bcyT2CBNPbZ1tGD8=";
   };
 
   meta = {

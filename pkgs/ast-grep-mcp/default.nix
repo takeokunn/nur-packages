@@ -7,15 +7,15 @@
 
 python313Packages.buildPythonApplication {
   pname = "sg-mcp";
-  version = "0.1.0";
+  version = "unstable-2026-12-19";
 
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "ast-grep";
     repo = "ast-grep-mcp";
-    rev = "51d5a23f025c73c02032a98748dc06942548c5e1";
-    hash = "sha256-1Ajt7VGnYi7S+SteX/65HEOB4SXGGGZbyucGD2+d0AE=";
+    rev = "db0ab0969b4f7e69f6a6fc4362313008a5811db1";
+    hash = "sha256-2vNvKrdrrS5k/DA0G8yMvTmvoCLhu8UN+IGzB0QHTM8=";
   };
 
   postPatch = ''

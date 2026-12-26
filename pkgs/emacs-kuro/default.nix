@@ -4,15 +4,15 @@
   fetchFromGitHub,
 }:
 
-emacsPackages.trivialBuild {
+emacsPackages.trivialBuild rec {
   pname = "kuro";
   version = "1.2.0";
 
   src = fetchFromGitHub {
     owner = "takeokunn";
     repo = "kuro";
-    rev = "ff306f56c63cbe2a6471d51728a14f9aec474ded";
-    hash = "sha256-MQpgJG0/mrgi0zt7NIt/G1LL++ps6XjAPvmgh9snMKQ=";
+    rev = "v${version}";
+    hash = "sha256-lHR+uG2zD5nA5gjrHyfPHQps7TcNrYnJo3gwNHeZsVk=";
   };
 
   # kuro's Emacs Lisp layer is split across emacs-lisp/{core,faces,features,ffi,input,rendering}/*.el.

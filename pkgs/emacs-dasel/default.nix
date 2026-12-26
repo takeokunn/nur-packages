@@ -4,14 +4,14 @@
   fetchFromGitHub,
 }:
 
-emacsPackages.trivialBuild {
+emacsPackages.trivialBuild rec {
   pname = "dasel";
   version = "0.1.1";
 
   src = fetchFromGitHub {
     owner = "takeokunn";
     repo = "dasel-el";
-    rev = "v0.1.1";
+    rev = "v${version}";
     hash = "sha256-uXDi5wgWNaPLuhCG167lXRDJb3USPJZXjZhlR4pDLho=";
   };
 
